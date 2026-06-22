@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz App</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #062671;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .quiz-container {
+      width: 500px;
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgb(255, 255, 255);
+      text-align: center;
+      transition: 0.3s;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+    }
+
+    #progress {
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    #timer {
+      color: #e63946;
+      font-size: 18px;
+      margin-bottom: 15px;
+    }
+
+    .option-btn {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: none;
+      background: #3498db;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .option-btn:hover {
+      background: #2980b9;
+    }
+
+    .correct {
+      background: #2ecc71 !important;
+    }
+
+    .wrong {
+      background: #e74c3c !important;
+    }
+
+    #restartBtn {
+      margin-top: 20px;
+      padding: 10px 20px;
+      border: none;
+      background: #27ae60;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    #restartBtn:hover {
+      background: #1e8449;
+    }
+  </style>
+</head>
+<body>
+
+<div class="quiz-container">
+  <div id="progress"></div>
+  <div id="timer"></div>
+  <h2 id="question"></h2>
+  <div id="options"></div>
+  <div id="result"></div>
+</div>
+
+<script>
+  // 1. Questions Data
+  const questions = [
+    {
+      question: "What does HTML stand for?",
+      options: [
+        "Hyper Text Markup Language",
+        "High Text Machine Language",
+        "Hyper Transfer Markup Language",
+        "Home Tool Markup Language"
+      ],
+      answer: "Hyper Text Markup Language"
+    },
+    {
+      question: "Which language is used for styling web pages?",
+      options: ["HTML", "CSS", "Python", "Java"],
+      answer: "CSS"
+    },
+    {
+      question: "Which keyword declares a variable in JavaScript?",
+      options: ["define", "int", "let", "varies"],
+      answer: "let"
+    },
+    {
+      question: "Which company developed JavaScript?",
+      options: ["Google", "Microsoft", "Netscape", "Apple"],
+      answer: "Netscape"
+    },
+    {
+      question: "Which method converts JSON text into an object?",
+      options: [
+        "JSON.stringify()",
+        "JSON.parse()",
+        "JSON.object()",
+        "JSON.convert()"
+      ],
+      answer: "JSON.parse()"
+    }
+  ];
+
+  let currentQuestion = 0;
+  let score = 0;
+  let timeLeft = 15;
+  let timer;
+
+  const questionEl = document.getElementById("question");
+  const optionsEl = document.getElementById("options");
+  const timerEl = document.getElementById("timer");
+  const resultEl = document.getElementById("result");
+  const progressEl = document.getElementById("progress");
+
+  // 2. Render Question
+  function renderQuestion(index) {
+    clearInterval(timer);
+
+    if (index >= questions.length) {
+      showResults();
+      return;
+    }
+
+    optionsEl.innerHTML = "";
+    resultEl.innerHTML = "";
+
+    const q = questions[index];
+
+    progressEl.textContent = `Question ${index + 1} of ${questions.length}`;
+    questionEl.textContent = q.question;
+
+    q.options.forEach(option => {
+      const button = document.createElement("button");
+      button.classList.add("option-btn");
+      button.textContent = option;
+
+      button.onclick = () => checkAnswer(button, option);
+
+      optionsEl.appendChild(button);
+    });
+
+    startTimer();
+  }
+
+  // 3. Answer Checking
+  function checkAnswer(button, selectedOption) {
+    clearInterval(timer);
+
+    const correctAnswer = questions[currentQuestion].answer;
+
+    if (selectedOption === correctAnswer) {
+      score++;
+      button.classList.add("correct");
+    } else {
+      button.classList.add("wrong");
+    }
+
+    document.querySelectorAll(".option-btn").forEach(btn => {
+      btn.disabled = true;
+    });
+
+    setTimeout(() => {
+      currentQuestion++;
+      renderQuestion(currentQuestion);
+    }, 800);
+  }
+
+  // 4. Countdown Timer
+  function startTimer() {
+    timeLeft = 15;
+    timerEl.textContent = `Time Left: ${timeLeft}s`;
+
+    timer = setInterval(() => {
+      timeLeft--;
+      timerEl.textContent = `Time Left: ${timeLeft}s`;
+
+      if (timeLeft <= 0) {
+        clearInterval(timer);
+        currentQuestion++;
+        renderQuestion(currentQuestion);
+      }
+    }, 1000);
+  }
+
+  // 5. Score & Results
+  function showResults() {
+    clearInterval(timer);
+
+    questionEl.textContent = "Quiz Completed!";
+    optionsEl.innerHTML = "";
+    timerEl.textContent = "";
+    progressEl.textContent = "";
+
+    resultEl.innerHTML = `
+      <h3>You scored ${score} out of ${questions.length}</h3>
+      <button id="restartBtn">Restart</button>
+    `;
+
+    document
+      .getElementById("restartBtn")
+      .addEventListener("click", restartQuiz);
+  }
+
+  function restartQuiz() {
+    currentQuestion = 0;
+    score = 0;
+    renderQuestion(0);
+  }
+
+  // Start Quiz
+  renderQuestion(0);
+</script>
+
+</body>
+</html>
